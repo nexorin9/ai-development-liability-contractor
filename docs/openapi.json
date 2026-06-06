@@ -1,0 +1,598 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI辅助开发责任契约生成器 API",
+    "description": "为医院信息科提供与HIS厂商签订定制开发合同时的AI溯源契约工具的REST接口",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "Get Health",
+        "description": "获取服务健康状态\n\n返回服务状态、当前时间戳和版本号",
+        "operationId": "get_health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "Get Ready",
+        "description": "获取服务就绪状态\n\n检查所有依赖项（配置、契约生成器、验证器、数据库）是否可用",
+        "operationId": "get_ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "Get Metrics",
+        "description": "获取基本度量\n\n返回验证次数、生成次数、厂商数量和运行时间",
+        "operationId": "get_metrics_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/generate": {
+      "post": {
+        "tags": [
+          "契约"
+        ],
+        "summary": "Generate Contract",
+        "description": "生成AI辅助开发责任契约Word文档\n\n请求参数：\n- vendor: 厂商名称（必填）\n- project: 项目名称（可选）\n- hospital_name: 医院名称（可选，默认\"某医院信息科\"）\n- ai_tools: AI工具列表（可选）",
+        "operationId": "generate_contract_contracts_generate_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractGenerateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/provenance/init": {
+      "post": {
+        "tags": [
+          "溯源"
+        ],
+        "summary": "Init Provenance",
+        "description": "生成溯源文件空白模板JSON\n\n请求参数：\n- with_example: 是否生成含示例值的模板（默认False）\n- output_path: 输出文件路径（可选）",
+        "operationId": "init_provenance_provenance_init_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProvenanceInitRequest"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvenanceInitResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/provenance/validate": {
+      "post": {
+        "tags": [
+          "溯源"
+        ],
+        "summary": "Validate Provenance",
+        "description": "验证溯源JSON数据\n\n请求参数：\n- provenance_data: 溯源记录JSON数据（dict格式）",
+        "operationId": "validate_provenance_provenance_validate_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvenanceValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvenanceValidateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ContractGenerateRequest": {
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "title": "Vendor",
+            "description": "厂商名称（必填）"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project",
+            "description": "项目名称（可选）"
+          },
+          "hospital_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Name",
+            "description": "医院名称（用于页眉）",
+            "default": "某医院信息科"
+          },
+          "ai_tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Tools",
+            "description": "AI工具列表"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vendor"
+        ],
+        "title": "ContractGenerateRequest",
+        "description": "契约生成请求"
+      },
+      "ContractGenerateResponse": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Path"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "file_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "ContractGenerateResponse",
+        "description": "契约生成响应"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "timestamp",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "description": "健康检查响应"
+      },
+      "MetricsResponse": {
+        "properties": {
+          "validation_count": {
+            "type": "integer",
+            "title": "Validation Count"
+          },
+          "generation_count": {
+            "type": "integer",
+            "title": "Generation Count"
+          },
+          "vendor_count": {
+            "type": "integer",
+            "title": "Vendor Count"
+          },
+          "uptime_seconds": {
+            "type": "number",
+            "title": "Uptime Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "validation_count",
+          "generation_count",
+          "vendor_count",
+          "uptime_seconds"
+        ],
+        "title": "MetricsResponse",
+        "description": "度量响应"
+      },
+      "ProvenanceInitRequest": {
+        "properties": {
+          "with_example": {
+            "type": "boolean",
+            "title": "With Example",
+            "description": "是否生成含示例值的模板",
+            "default": false
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Path",
+            "description": "输出文件路径（可选）"
+          }
+        },
+        "type": "object",
+        "title": "ProvenanceInitRequest",
+        "description": "溯源模板生成请求"
+      },
+      "ProvenanceInitResponse": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Path"
+          },
+          "template_json": {
+            "type": "string",
+            "title": "Template Json"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "template_json",
+          "message"
+        ],
+        "title": "ProvenanceInitResponse",
+        "description": "溯源模板生成响应"
+      },
+      "ProvenanceValidateRequest": {
+        "properties": {
+          "provenance_data": {
+            "type": "object",
+            "title": "Provenance Data",
+            "description": "溯源记录JSON数据"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provenance_data"
+        ],
+        "title": "ProvenanceValidateRequest",
+        "description": "溯源验证请求"
+      },
+      "ProvenanceValidateResponse": {
+        "properties": {
+          "is_valid": {
+            "type": "boolean",
+            "title": "Is Valid"
+          },
+          "error_count": {
+            "type": "integer",
+            "title": "Error Count"
+          },
+          "warning_count": {
+            "type": "integer",
+            "title": "Warning Count"
+          },
+          "errors": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "warnings": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_valid",
+          "error_count",
+          "warning_count",
+          "errors",
+          "warnings"
+        ],
+        "title": "ProvenanceValidateResponse",
+        "description": "溯源验证响应"
+      },
+      "ReadyResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "dependencies": {
+            "type": "object",
+            "title": "Dependencies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "ready",
+          "dependencies"
+        ],
+        "title": "ReadyResponse",
+        "description": "就绪检查响应"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

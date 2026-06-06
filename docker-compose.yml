@@ -1,0 +1,35 @@
+# AI辅助开发责任契约生成器 - Docker Compose 配置
+# 用于本地开发、测试和生产环境部署
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-liability-api
+    ports:
+      - "8000:8000"
+    volumes:
+      #持久化SQLite数据库和输出文件
+      - ./data:/app/data
+      - ./output:/app/output
+    env_file:
+      - .env.example
+    environment:
+      - OUTPUT_DIR=/app/output
+      - VENDOR_DB_PATH=/app/data/vendors.db
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - ai-liability-network
+
+networks:
+  ai-liability-network:
+    driver: bridge

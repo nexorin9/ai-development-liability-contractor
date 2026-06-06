@@ -1,0 +1,27 @@
+# AI辅助开发责任契约生成器 - 主配置文件
+
+# 模板配置
+template_path: ./templates/contract_template.docx
+output_dir: ./output
+
+# Schema版本
+schema_version: "1.0"
+
+# 供应商数据库路径
+vendor_db_path: ./data/vendors.db
+
+# API服务配置
+api:
+  host: "127.0.0.1"
+  port: 8000
+  reload: false
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# CLI默认选项
+cli:
+  verbose: false
+  config: ./config.yaml
